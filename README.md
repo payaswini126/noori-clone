@@ -28,7 +28,7 @@ The look combines the "Friendly startup" and "Everything rounded" styles with a 
 - **Client**: React 19, TypeScript, Vite 6, Lenis
 - **Server**: Node, Express 4, better-sqlite3 (SQLite)
 - **Tests**: Vitest and Supertest, with 14 tests for the engine and the API
-- **Deploy**: Vercel services, with the Vite client and the Express function
+- **Deploy**: Vercel, with the static Vite client and Express as one Vercel Function (`api/index.ts`)
 
 ## Run locally
 ```bash
@@ -40,10 +40,10 @@ npm run typecheck
 SQLite lives at `server/data/noorly.db` locally. On Vercel it lives at `/tmp/noorly.db` and is created and seeded on the first request. You can override the path with `DB_PATH`. No environment variables are required.
 
 ## Deploy on Vercel
-Import the repo with the default settings. `vercel.json` uses **services**:
-- `client` (Vite, SPA rewrite)
-- `server` (Express, `server/src/app.ts` default-exports the app)
-- `/api/*` routes to the server, and everything else routes to the client.
+1. Import `payaswini126/noori-clone` in Vercel and name the project **noori-clone**.
+2. **Framework Preset:** Other (or whatever Vercel shows; `vercel.json` sets `"framework": null`). **Root Directory:** `./` (leave it empty; do not pick `client` or `server`). Leave the build, output and install overrides off.
+3. **Environment variables:** none are required.
+4. Deploy. `vercel.json` installs with `npm install`, builds only the client (`npm run build`) and serves `client/dist`. The Express app runs as one Vercel Function, `api/index.ts`, which imports `server/src/app.ts`. `/api/*` is rewritten to that function (Express still sees the `/api/...` path), and every other path falls back to `index.html`.
 
 Because the demo database sits in `/tmp`, it resets whenever the function cold-starts.
 

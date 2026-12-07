@@ -2,6 +2,7 @@
   "name": "noori-clone",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Educational clone of NoorI: DNS-level website blocking, schedules and accountability-partner unlocks",
   "workspaces": [
     "server",
@@ -18,7 +19,7 @@
     "concurrently": "^9.1.0"
   },
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "license": "MIT",
   "allowScripts": {

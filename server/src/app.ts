@@ -114,6 +114,6 @@ export function createApp() {
   return app;
 }
 
-// Vercel services entrypoint: the Express app is default-exported (no listen()).
+// The Express app is default-exported (no listen()); api/index.ts (the Vercel Function) imports it.
 const app = createApp();
 export default app;
