@@ -343,7 +343,11 @@ fieldset legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; padding
   .dash-side { position: static; }
   .tabs { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; scrollbar-width: none; }
   .tab { white-space: nowrap; padding: 10px 14px; }
-  .side-card { display: none; }
+  /* compact strip on phones so the filter count and Reset stay reachable */
+  .side-card { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; border-radius: 18px; }
+  .side-card .side-k { display: none; }
+  .side-card .side-big { font-size: 20px; margin: 0; }
+  .side-card .linkish { margin-left: auto; }
   .kpis { grid-template-columns: repeat(2, 1fr); }
   .grid-2, .partner, .story-grid { grid-template-columns: 1fr; }
   .cats { grid-template-columns: repeat(2, 1fr); }

@@ -2,6 +2,9 @@ import Lenis from 'lenis';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 
+/** View-transition promises reject when a transition is skipped (e.g. the viewport resizes); that is harmless. */
+const quiet = (t: unknown) => { const v = t as { ready?: Promise<unknown>; finished?: Promise<unknown>; updateCallbackDone?: Promise<unknown> } | undefined; v?.ready?.catch(() => {}); v?.finished?.catch(() => {}); v?.updateCallbackDone?.catch(() => {}); };
+
 export const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Lenis smooth scroll for the whole page (off for reduced motion). */
@@ -51,7 +54,7 @@ export function useScrolled(px = 40) {
 /** Run a DOM-changing update inside a View Transition when supported. */
 export function withTransition(update: () => void) {
   const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (d.startViewTransition && !reducedMotion()) d.startViewTransition(() => flushSync(update));
+  if (d.startViewTransition && !reducedMotion()) quiet(d.startViewTransition(() => flushSync(update)));
   else update();
 }
 

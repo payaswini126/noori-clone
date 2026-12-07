@@ -4,6 +4,7 @@ import {
   addDevice, addSchedule, decideRequest, getDb, getPolicy, getSettings, listDevices, listRequests,
   recentQueries, resetDemo, resolve, stats, submitChange, updateSettings,
 } from './db.js';
+import { createSync, type SyncDb } from './wsync.js';
 
 const bad = (res: Response, msg: string, status = 400) => res.status(status).json({ error: msg });
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -27,6 +28,13 @@ function parseChange(b: any): Change | null {
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  // The demo household is one shared dataset; wsync keeps each browser's copy consistent across
+  // serverless instances (every instance has its own /tmp SQLite file; see wsync.ts).
+  app.use(createSync({
+    db: () => getDb() as unknown as SyncDb,
+    wsOf: () => 'household',
+    tables: ['categories', 'domains', 'rules', 'schedules', 'devices', 'requests', 'queries', 'settings'].map((name) => ({ name })),
+  }).middleware);
   app.use(express.json({ limit: '50kb' }));
   app.use((_req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
   app.use((_req, _res, next) => { getDb(); next(); }); // lazy init + seed (cold starts on Vercel)

@@ -1,3 +1,4 @@
+import { syncFetch } from './wsync';
 export type Verdict = 'BLOCKED' | 'ALLOWED' | 'SAFE_SEARCH';
 export interface Category { id: string; name: string; emoji: string; color: string; enabled: boolean; domains: number; sample: string[] }
 export interface Rule { id: number; type: 'block' | 'allow'; domain: string }
@@ -24,7 +25,7 @@ export type Change =
   | { kind: 'safeSearch'; enabled: boolean };
 
 async function call<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const res = await syncFetch(`/api${path}`, {
     ...init,
     headers: init?.json !== undefined ? { 'Content-Type': 'application/json' } : undefined,
     body: init?.json !== undefined ? JSON.stringify(init.json) : undefined,
